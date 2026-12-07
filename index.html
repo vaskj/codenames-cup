@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codenames Cup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <span class="brand" id="brand">Codenames Cup</span>
+    <a href="#register">Register</a>
+    <a href="#schedule">Schedule</a>
+    <a href="#groups">Groups</a>
+    <a href="#playoffs">Playoffs</a>
+    <a href="#teams">Teams</a>
+    <a href="#rules">Rules</a>
+  </div>
+</nav>
+
+<!-- Header: title, info and the word board picture -->
+<header class="wrap hero">
+  <div>
+    <h1 id="title">White Rainbow Codenames Cup</h1>
+    <p class="lead" id="info"></p>
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <a class="btn red" href="#register">Register your team</a>
+      <a class="btn ghost" href="#schedule">See free slots</a>
+      <a class="btn ghost" id="chat" target="_blank" rel="noopener" hidden>Join the group chat</a>
+    </div>
+  </div>
+  <div class="board" id="board" aria-hidden="true"></div>
+</header>
+
+<div class="wrap">
+  <p class="msg err" id="setup" hidden>The website isn't connected to Firebase yet. Paste your config into firebase.js (see SETUP.md).</p>
+  <p class="msg err" id="loadError" hidden></p>
+</div>
+
+<!-- Registration -->
+<section class="band" id="register">
+  <div class="wrap">
+    <h2>Register your team</h2>
+    <p class="muted">2 to 5 players per team, up to 14 teams. One of you is the spymaster in each game.</p>
+    <form class="form" id="regForm">
+      <div>
+        <label for="teamName">Team name</label>
+        <input id="teamName" maxlength="30" autocomplete="off" required>
+      </div>
+      <div>
+        <label>Players</label>
+        <div class="players">
+          <input class="player" maxlength="30" placeholder="Player 1" aria-label="Player 1" required>
+          <input class="player" maxlength="30" placeholder="Player 2" aria-label="Player 2" required>
+          <input class="player" maxlength="30" placeholder="Player 3 (optional)" aria-label="Player 3">
+          <input class="player" maxlength="30" placeholder="Player 4 (optional)" aria-label="Player 4">
+          <input class="player" maxlength="30" placeholder="Player 5 (optional)" aria-label="Player 5">
+        </div>
+      </div>
+      <div><button class="btn red" id="regBtn" type="submit">Register team</button></div>
+    </form>
+    <div class="msg" id="regMsg" hidden></div>
+  </div>
+</section>
+
+<!-- Time slots -->
+<section class="band" id="schedule">
+  <div class="wrap">
+    <h2>Schedule</h2>
+    <p class="muted">Two play sets, so two matches can run at the same time. Agree on a time with the other team, press Request on a free slot and choose your match. The organiser gets your request and approves it. To change or cancel a booking, ask the organiser.</p>
+    <div class="msg" id="reqMsg" hidden></div>
+    <div class="days" id="scheduleBody"><p class="muted">Loading…</p></div>
+  </div>
+
+  <!-- Pop-up for requesting a slot -->
+  <dialog id="reqDialog">
+    <form class="form" id="reqForm">
+      <h3>Request this slot</h3>
+      <p id="reqWhen" class="muted"></p>
+      <div>
+        <label for="reqMatch">Your match</label>
+        <select id="reqMatch"></select>
+      </div>
+      <div>
+        <label for="reqTeam">Your team</label>
+        <select id="reqTeam"></select>
+      </div>
+      <div class="row">
+        <button class="btn red" type="submit" id="reqSend">Send request</button>
+        <button class="btn ghost" type="button" id="reqClose">Close</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+<!-- Groups -->
+<section class="band" id="groups">
+  <div class="wrap">
+    <h2>Groups</h2>
+    <p class="muted">Everyone plays everyone in their group. The top 2 of each group go to the semifinals.</p>
+    <div class="groups" id="groupsBody"></div>
+  </div>
+</section>
+
+<!-- Playoffs -->
+<section class="band" id="playoffs">
+  <div class="wrap">
+    <h2>Playoffs</h2>
+    <div id="playoffsBody"></div>
+  </div>
+</section>
+
+<!-- Teams -->
+<section class="band" id="teams">
+  <div class="wrap">
+    <h2>Teams</h2>
+    <ul class="teams" id="teamsBody"></ul>
+  </div>
+</section>
+
+<!-- Rules (plain text, edit freely) -->
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>Rules</h2>
+    <div class="rules">
+      <div>
+        <h3>How Codenames works</h3>
+        <ul>
+          <li>Two teams, red and blue. Each team has one spymaster; the other players are field operatives.</li>
+          <li>25 word cards lie in a 5×5 grid. Only the spymasters see the key card, which shows which words belong to red, which to blue, which are innocent bystanders and which one is the assassin.</li>
+          <li>The team that starts has 9 words to find, the other team 8.</li>
+          <li>On your turn your spymaster gives a clue. Your team then touches cards to guess. Your colour: you may keep guessing. A bystander: your turn ends. The other team's colour: your turn ends and the card counts for them. The assassin: your team loses the game straight away.</li>
+          <li>You must make at least one guess each turn and you may stop whenever you like.</li>
+          <li>The first team to uncover all its words wins.</li>
+          <li>A clue must be about meaning, in English, and can't be a word on the table (or part of one) or point to letters or positions.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Our house rules</h3>
+        <ol>
+          <li><b>No timer.</b> Take your time, but keep the game moving.</li>
+          <li><b>One word and one number.</b> That's the whole clue. No extra words, gestures or hints.</li>
+          <li><b>Poker face.</b> No reactions while your team guesses: no faces, sounds, sighs or smiles.</li>
+          <li><b>Bonus guess.</b> Your team gets as many guesses as the clue's number. If your team didn't find all the words from its previous clue, it gets exactly one bonus guess. Never more than one.</li>
+          <li><b>Friendly competition.</b> There is no penalty for missing a match. Just book a new slot. Group matches that never get played don't count.</li>
+          <li><b>Cheating</b>, like peeking at the key card or giving hints, can get a team disqualified by the organiser. A disqualified team loses all its matches 0–2.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Tournament format</h3>
+        <ul>
+          <li>Teams of 2 to 5 players, up to 14 teams. You can switch spymaster between games.</li>
+          <li>Two groups, A and B. Everyone plays everyone in their group.</li>
+          <li>Every match is best of 3: the first team to win 2 games wins.</li>
+          <li>Game 1: a coin toss decides who starts. After that, the team that lost the last game starts.</li>
+          <li>Group ranking: matches won, then game difference, then games won, then the match between the tied teams, then a coin toss.</li>
+          <li>Semifinals: winner of A vs runner-up of B, and winner of B vs runner-up of A. The two winners play the final.</li>
+          <li>Booking: agree on a time with the other team, then request a free slot in the schedule. A match is booked once the organiser approves it. Only the organiser can move or cancel a booking.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Organiser page: <a href="admin.html">admin</a></div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

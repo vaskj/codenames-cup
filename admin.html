@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Organiser · Codenames Cup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <span class="brand">Organiser</span>
+    <a href="#requests">Requests</a>
+    <a href="#matches">Matches</a>
+    <a href="#teams">Teams</a>
+    <a href="#settings">Settings</a>
+    <a href="index.html">Public site</a>
+  </div>
+</nav>
+
+<header class="wrap" style="padding-block:28px">
+  <h1>Organiser page</h1>
+  <p id="status" class="muted">Loading…</p>
+  <div class="row">
+    <button class="btn red" id="loginBtn" hidden>Sign in with Google</button>
+    <button class="btn ghost small" id="logoutBtn" hidden>Sign out</button>
+  </div>
+</header>
+
+<main id="panel" hidden>
+
+  <!-- Booking requests from teams -->
+  <section class="band" id="requests">
+    <div class="wrap panel">
+      <h2>Booking requests <span class="badge" id="reqCount" hidden></span></h2>
+      <p class="muted">Teams request free slots on the public page. Approve to book the match, or decline.
+        Keep this page open to get a notification when a new request comes in.</p>
+      <div class="row"><button class="btn ghost small" id="notifyBtn">Turn on notifications</button></div>
+      <div class="panel" id="requestList"></div>
+    </div>
+  </section>
+
+  <!-- Matches: book, cancel, results -->
+  <section class="band" id="matches">
+    <div class="wrap panel">
+      <h2>Matches</h2>
+      <p class="muted">Pick a time in the dropdown to book a match, or press Cancel booking. Choose the result after the match.
+        Times that clash (same set, or a team already playing then) are hidden.</p>
+      <div class="row">
+        <button class="btn" id="createBtn">Create group matches + playoffs</button>
+        <button class="btn ghost" id="semisBtn">Put the top 2 of each group into the semifinals</button>
+      </div>
+      <p class="muted">If teams are tied in a group, use the match between them, then a coin toss, and change the semifinal teams by hand. The final fills itself from the semifinal winners.</p>
+      <table class="admin-table">
+        <thead><tr><th>Match</th><th>Time (book / cancel)</th><th>Result</th></tr></thead>
+        <tbody id="matchRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Teams: groups, disqualify, delete -->
+  <section class="band" id="teams">
+    <div class="wrap panel">
+      <h2>Teams</h2>
+      <div class="row"><button class="btn ghost" id="drawBtn">Draw groups at random</button></div>
+      <table class="admin-table">
+        <thead><tr><th>Team</th><th>Group</th><th>Actions</th></tr></thead>
+        <tbody id="teamRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="band" id="settings">
+    <div class="wrap">
+      <h2>Settings</h2>
+      <form class="panel" id="settingsForm">
+        <div class="grid2">
+          <div><label for="sName">Tournament name</label><input id="sName" maxlength="60"></div>
+          <div><label for="sChat">Group chat link (https://…)</label><input id="sChat" type="url" placeholder="https://chat.whatsapp.com/…"></div>
+        </div>
+        <div><label for="sInfo">Info text under the title</label><textarea id="sInfo" rows="2" maxlength="300"></textarea></div>
+        <label class="check"><input type="checkbox" id="sOpen"> Registration open</label>
+        <p class="muted">Time slots (both play sets get the same slots):</p>
+        <div class="grid4">
+          <div><label for="sFirst">First day</label><input id="sFirst" type="date"></div>
+          <div><label for="sLast">Last day</label><input id="sLast" type="date"></div>
+          <div><label for="sStart">From</label><input id="sStart" type="time"></div>
+          <div><label for="sEnd">Until (00:00 = midnight)</label><input id="sEnd" type="time"></div>
+          <div><label for="sLen">Minutes per slot</label><input id="sLen" type="number" min="15" max="240" step="5"></div>
+        </div>
+        <div><button class="btn" type="submit">Save settings</button></div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

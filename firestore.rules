@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Who may read and change what in the database.
+// Paste this whole file into: Firebase console -> Firestore -> Rules -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The organiser = your Google account (same email as in firebase.js)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "vasikyx@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Settings and matches: everyone can see them, only the organiser can change them
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /matches/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Teams: everyone can see them and register a new team while registration is open.
+    // Only the organiser can change or delete a team.
+    match /teams/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(["name", "players", "group", "disqualified", "createdAt"])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 30
+        && request.resource.data.players is list
+        && request.resource.data.players.size() >= 2
+        && request.resource.data.players.size() <= 5
+        && request.resource.data.group == ""
+        && request.resource.data.disqualified == false
+        && request.resource.data.createdAt is number
+        && get(/databases/$(database)/documents/settings/main).data.registrationOpen == true
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Booking requests: anyone can ask for a slot for an existing match.
+    // Only the organiser can approve (delete the request + book the match) or decline.
+    match /requests/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(["matchId", "slot", "set", "teamId", "createdAt"])
+        && request.resource.data.matchId is string
+        && request.resource.data.slot is string
+        && request.resource.data.slot.size() == 16
+        && request.resource.data.set in [1, 2]
+        && request.resource.data.teamId is string
+        && request.resource.data.createdAt is number
+        && exists(/databases/$(database)/documents/matches/$(request.resource.data.matchId));
+      allow update, delete: if isAdmin();
+    }
+  }
+}
