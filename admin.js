@@ -275,9 +275,31 @@ function renderTeams() {
     </select></td>
     <td><div class="row">
       <button class="btn small ${t.disqualified ? "ghost" : "red"}" data-act="dq" data-id="${esc(t.id)}">${t.disqualified ? "Undo disqualification" : "Disqualify"}</button>
+      <button class="btn small ghost" data-act="editTeam" data-id="${esc(t.id)}">Edit</button>
       <button class="btn small ghost" data-act="deleteTeam" data-id="${esc(t.id)}">Delete</button>
     </div></td>
   </tr>`).join("") || `<tr><td colspan="3" class="muted">No teams yet.</td></tr>`;
+}
+
+// Change a team's name and players. Two small boxes pop up, one after the other.
+async function editTeam(id) {
+  const team = teamsById[id];
+
+  const nameText = prompt("Team name:", team.name);
+  if (nameText === null) return; // you pressed Cancel
+  const playersText = prompt("Players, separated by commas:", team.players.join(", "));
+  if (playersText === null) return;
+
+  const name = nameText.trim().slice(0, 30);
+  const players = playersText.split(",").map((p) => p.trim().slice(0, 30)).filter(Boolean);
+
+  if (!name) return toast("The team name can't be empty.", true);
+  if (players.length < 2 || players.length > 3) return toast("A team needs 2 or 3 players.", true);
+  const sameName = teams.some((t) => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
+  if (sameName) return toast("Another team already has that name.", true);
+
+  await updateDoc(teamRef(id), { name, players });
+  toast("Team saved.");
 }
 
 $("drawBtn").onclick = async () => {
@@ -329,6 +351,7 @@ document.addEventListener("click", async (event) => {
       if (!team.disqualified && !confirm(`Disqualify ${team.name}? All their matches will count as 0–2 losses.`)) return;
       await updateDoc(teamRef(id), { disqualified: !team.disqualified });
     }
+    if (act === "editTeam") await editTeam(id);
     if (act === "deleteTeam") {
       if (!confirm(`Delete ${teamsById[id].name}? Their matches will show "Removed team".`)) return;
       await deleteDoc(teamRef(id));
